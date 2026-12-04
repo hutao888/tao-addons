@@ -1,4 +1,18 @@
 {
-  "aircraft": [],
+  "aircraft": [
+    {
+      "name": {
+        "en": "Tao HUD for PMDG 777",
+        "zh": "Tao HUD · PMDG 777 抬头显示器"
+      },
+      "description": {
+        "en": "Trial build for MSFS 2024. Adds a ClearVision-style HUD, EFVS thermal terrain and EFB controls. Requires PMDG 777F, 777-300ER, 777-200LR or 777-200ER.",
+        "zh": "MSFS 2024 试用版，包含 ClearVision 风格 HUD、EFVS 热成像地形及 EFB 控制。需安装 PMDG 777F、777-300ER、777-200LR 或 777-200ER。"
+      },
+      "version": "v0.5.0",
+      "releaseDate": "2026-12-04",
+      "downloadUrl": "https://github.com/hutao888/tao-addons/releases/download/tao-hud-v0.5.0-test/Tao-HUD-PMDG777-Testv0.5.0-MSFS2024.zip"
+    }
+  ],
   "airports": []
 }
