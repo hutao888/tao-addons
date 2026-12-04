@@ -7,8 +7,8 @@
     <meta name="description" content="Explore aircraft add-ons and airport scenery for Microsoft Flight Simulator 2024 from Tao Addons.">
     <title>Tao Addons · Microsoft Flight Simulator 2024</title>
     <link rel="preload" href="./assets/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="./styles.css">
-    <script src="./site.js" defer></script>
+    <link rel="stylesheet" href="./styles.css?v=community-1">
+    <script src="./site.js?v=community-1" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
@@ -19,6 +19,7 @@
           <a href="./" data-route="home" data-i18n="home" aria-current="page">Home</a>
           <a href="./?category=aircraft" data-route="aircraft" data-i18n="aircraftNav">Aircraft Addons</a>
           <a href="./?category=airports" data-route="airports" data-i18n="airportNav">Airports</a>
+          <a href="#community" data-i18n="communityNav">Community</a>
         </nav>
         <div class="language-control" role="group" aria-label="Language" data-i18n-label="language">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
@@ -115,12 +116,33 @@
           <ul class="release-list" id="release-list"></ul>
         </section>
       </div>
+
+      <section class="shell community" id="community" aria-labelledby="community-title" tabindex="-1">
+        <div class="section-header community-heading">
+          <h2 id="community-title" data-i18n="communityTitle">Community &amp; contact</h2>
+          <p data-i18n="communityIntro">Ask for help, share your flights, and keep up with new Tao Addons releases.</p>
+        </div>
+        <div class="community-grid">
+          <article class="community-card">
+            <h3 data-i18n="discordTitle">Discord community</h3>
+            <p data-i18n="discordDetail">Chat with other simmers, get installation help, and follow release announcements. Chinese and English are both welcome.</p>
+            <a class="button primary" href="https://discord.gg/FAQpENBwmV" data-i18n="discordJoin">Join Tao Addons on Discord</a>
+          </article>
+          <article class="community-card">
+            <h3 data-i18n="contactTitle">Contact the project</h3>
+            <p data-i18n="contactDetail">Use GitHub Issues for bug reports, feature ideas, and website feedback. For bugs, include the add-on and simulator versions and steps to reproduce.</p>
+            <a class="button secondary" href="https://github.com/hutao888/tao-addons/issues" data-i18n="contactAction">Open GitHub Issues</a>
+            <p class="community-note" data-i18n="contactPrivacy">Issues are public. Remove personal details from screenshots and logs before posting.</p>
+          </article>
+        </div>
+      </section>
     </main>
 
     <footer class="site-footer">
       <div class="shell footer-inner">
         <a class="brand footer-brand" href="./">Tao <b>Addons</b></a>
         <p data-i18n="footer">Independent add-ons for Microsoft Flight Simulator 2024.</p>
+        <a class="back-link footer-community" href="#community" data-i18n="communityTitle">Community &amp; contact</a>
       </div>
     </footer>
   </body>
