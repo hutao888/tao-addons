@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f6f1">
+    <meta name="description" content="Explore aircraft add-ons and airport scenery for Microsoft Flight Simulator 2024 from Tao Addons.">
+    <title>Tao Addons · Microsoft Flight Simulator 2024</title>
+    <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+    <link rel="preload" href="./assets/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="./" aria-label="Tao Addons">
+          <img src="./assets/mark.svg" width="36" height="36" alt="">
+          <span>Tao <b>Addons</b></span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation" data-i18n-label="navigation">
+          <a href="./" data-route="home" data-i18n="home" aria-current="page">Home</a>
+          <a href="./?category=aircraft" data-route="aircraft" data-i18n="aircraftNav">Aircraft Addons</a>
+          <a href="./?category=airports" data-route="airports" data-i18n="airportNav">Airports</a>
+        </nav>
+        <div class="language-control" role="group" aria-label="Language" data-i18n-label="language">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <ellipse cx="12" cy="12" rx="4" ry="9"></ellipse>
+            <path d="M3 12h18"></path>
+          </svg>
+          <button type="button" lang="en" data-lang="en" aria-label="English" aria-pressed="true">EN</button>
+          <button type="button" lang="zh-Hans" data-lang="zh" aria-label="简体中文" aria-pressed="false">中文</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <div id="home-view">
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="shell hero-inner">
+            <div class="hero-content">
+              <p class="eyebrow"><span class="accent-line"></span>Microsoft Flight Simulator 2024</p>
+              <h1 id="hero-title"><span data-i18n="heroTitle">Make the sky</span><em data-i18n="heroAccent">your own.</em></h1>
+              <p class="hero-description" data-i18n="heroDescription">Explore aircraft add-ons and airport scenery for your next flight.</p>
+              <a class="button primary" href="#collections" data-i18n="browse">Browse add-ons</a>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+              <img src="./assets/flight-chart.svg" width="720" height="470" alt="" fetchpriority="high">
+            </div>
+          </div>
+        </section>
+
+        <section class="shell collections" id="collections" aria-labelledby="collection-title">
+          <div class="section-header">
+            <h2 id="collection-title" data-i18n="collections">The collection</h2>
+          </div>
+          <div class="category-grid">
+            <article class="category-card">
+              <a href="./?category=aircraft" aria-labelledby="aircraft-title">
+                <div class="card-art aircraft-art">
+                  <img src="./assets/aircraft.svg" width="600" height="180" alt="">
+                </div>
+                <div class="card-body">
+                  <div>
+                    <h3 id="aircraft-title">Tao Aircraft Addons</h3>
+                    <p data-i18n="aircraftDescription">Add-ons for your aircraft and flight deck.</p>
+                  </div>
+                  <span class="card-action" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5">
+                      <path d="M4 7h12v9H4zM4 7l2-3h8l2 3M8 10h4" stroke-linecap="round" stroke-linejoin="round"></path>
+                    </svg>
+                  </span>
+                </div>
+              </a>
+            </article>
+            <article class="category-card">
+              <a href="./?category=airports" aria-labelledby="airport-title">
+                <div class="card-art airport-art">
+                  <img src="./assets/airport.svg" width="600" height="180" alt="">
+                </div>
+                <div class="card-body">
+                  <div>
+                    <h3 id="airport-title">Tao Airport</h3>
+                    <p data-i18n="airportDescription">Airport scenery for your next destination.</p>
+                  </div>
+                  <span class="card-action" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5">
+                      <path d="M4 7h12v9H4zM4 7l2-3h8l2 3M8 10h4" stroke-linecap="round" stroke-linejoin="round"></path>
+                    </svg>
+                  </span>
+                </div>
+              </a>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <div id="catalog-view" hidden>
+        <section class="catalog-hero">
+          <div class="shell catalog-hero-inner">
+            <div class="catalog-intro">
+              <a class="back-link" href="./#collections" data-i18n="allCollections">All collections</a>
+              <h1 id="catalog-title"></h1>
+              <p id="catalog-description"></p>
+            </div>
+            <img id="catalog-illustration" width="600" height="180" alt="">
+          </div>
+        </section>
+
+        <section class="shell catalogue" aria-labelledby="release-heading">
+          <div class="section-header">
+            <h2 id="release-heading" data-i18n="releases">Releases</h2>
+            <span class="release-count" id="release-count" hidden></span>
+          </div>
+          <div class="catalog-status" id="catalog-status" role="status" hidden></div>
+          <button class="button secondary retry" id="retry" type="button" data-i18n="retry" hidden>Try again</button>
+          <ul class="release-list" id="release-list"></ul>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <a class="brand footer-brand" href="./" aria-label="Tao Addons">
+          <img src="./assets/mark.svg" width="27" height="27" alt="">
+          <span>Tao <b>Addons</b></span>
+        </a>
+        <p data-i18n="footer">Independent add-ons for Microsoft Flight Simulator 2024.</p>
+      </div>
+    </footer>
+  </body>
+</html>

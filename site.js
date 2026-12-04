@@ -1,0 +1,241 @@
+"use strict";
+
+const copy = {
+  en: {
+    skip: "Skip to content",
+    navigation: "Main navigation",
+    language: "Language",
+    home: "Home",
+    aircraftNav: "Aircraft Addons",
+    airportNav: "Airports",
+    heroTitle: "Make the sky",
+    heroAccent: "your own.",
+    heroDescription: "Explore aircraft add-ons and airport scenery for your next flight.",
+    browse: "Browse add-ons",
+    collections: "The collection",
+    aircraftDescription: "Add-ons for your aircraft and flight deck.",
+    airportDescription: "Airport scenery for your next destination.",
+    allCollections: "All collections",
+    releases: "Releases",
+    loading: "Loading releases…",
+    empty: "No releases yet",
+    emptyDetail: "Downloads will appear here when add-ons are published.",
+    error: "Couldn’t load releases",
+    errorDetail: "Try loading the catalogue again.",
+    retry: "Try again",
+    download: "Download",
+    footer: "Independent add-ons for Microsoft Flight Simulator 2024."
+  },
+  zh: {
+    skip: "跳到主要内容",
+    navigation: "主导航",
+    language: "语言",
+    home: "首页",
+    aircraftNav: "机上插件",
+    airportNav: "机场地景",
+    heroTitle: "探索你的",
+    heroAccent: "下一段航程。",
+    heroDescription: "浏览机上插件和机场地景，为下一次模拟飞行做好准备。",
+    browse: "浏览插件",
+    collections: "插件分类",
+    aircraftDescription: "适用于飞机和驾驶舱的扩展插件。",
+    airportDescription: "为你的下一站增添机场地景。",
+    allCollections: "全部分类",
+    releases: "发布列表",
+    loading: "正在加载发布列表…",
+    empty: "暂无发布",
+    emptyDetail: "插件发布后，下载链接会显示在这里。",
+    error: "无法加载发布列表",
+    errorDetail: "请重新加载插件目录。",
+    retry: "重试",
+    download: "下载",
+    footer: "适用于 Microsoft Flight Simulator 2024 的独立插件。"
+  }
+};
+
+const categories = new Map([
+  ["aircraft", { title: "Tao Aircraft Addons", description: "aircraftDescription", art: "aircraft" }],
+  ["airports", { title: "Tao Airport", description: "airportDescription", art: "airport" }]
+]);
+
+const categoryId = new URLSearchParams(window.location.search).get("category");
+const category = categories.get(categoryId);
+const documentTitle = "Tao Addons · Microsoft Flight Simulator 2024";
+const languageButtons = document.querySelectorAll("[data-lang]");
+const statusPanel = document.getElementById("catalog-status");
+const releaseCount = document.getElementById("release-count");
+const releaseList = document.getElementById("release-list");
+const retryButton = document.getElementById("retry");
+
+let language = getInitialLanguage();
+let releases = [];
+let catalogueStatus = "loading";
+
+function getInitialLanguage() {
+  try {
+    const savedLanguage = window.localStorage.getItem("tao-addons-language");
+    if (savedLanguage === "en" || savedLanguage === "zh") return savedLanguage;
+  } catch {
+    // The language switch still works when browser storage is unavailable.
+  }
+  return navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en";
+}
+
+function translate() {
+  const messages = copy[language];
+  document.documentElement.lang = language === "zh" ? "zh-Hans" : "en";
+  document.title = category ? category.title + " · Tao Addons" : documentTitle;
+
+  for (const element of document.querySelectorAll("[data-i18n]")) {
+    element.textContent = messages[element.dataset.i18n];
+  }
+
+  for (const element of document.querySelectorAll("[data-i18n-label]")) {
+    element.setAttribute("aria-label", messages[element.dataset.i18nLabel]);
+  }
+
+  for (const button of languageButtons) {
+    button.setAttribute("aria-pressed", String(button.dataset.lang === language));
+  }
+
+  if (category) {
+    document.getElementById("catalog-description").textContent = messages[category.description];
+    renderCatalogue();
+  }
+}
+
+function showStatus(title, detail) {
+  const heading = document.createElement("strong");
+  heading.textContent = title;
+  statusPanel.replaceChildren(heading);
+  if (detail) {
+    const paragraph = document.createElement("p");
+    paragraph.textContent = detail;
+    statusPanel.append(paragraph);
+  }
+  statusPanel.hidden = false;
+}
+
+function localizedText(values) {
+  return values?.[language] || values?.en || values?.zh || "";
+}
+
+function downloadURL(value) {
+  if (typeof value !== "string" || !value.trim()) throw new Error("Missing download URL");
+
+  const url = new URL(value, window.location.href);
+  if (!["https:", "http:"].includes(url.protocol) || url.username || url.password) {
+    throw new Error("Unsupported download URL");
+  }
+  return url;
+}
+
+function renderRelease(release) {
+  const item = document.createElement("li");
+  item.className = "release-item";
+  const details = document.createElement("div");
+  const title = document.createElement("h3");
+  title.textContent = localizedText(release.name);
+  const description = document.createElement("p");
+  description.textContent = localizedText(release.description);
+
+  const metadata = document.createElement("p");
+  metadata.className = "release-meta";
+  metadata.textContent = release.version;
+  if (release.releaseDate) {
+    const date = new Date(release.releaseDate + "T00:00:00Z");
+    if (!Number.isNaN(date.valueOf())) {
+      const formattedDate = new Intl.DateTimeFormat(document.documentElement.lang, {
+        dateStyle: "medium",
+        timeZone: "UTC"
+      }).format(date);
+      metadata.textContent += " · " + formattedDate;
+    }
+  }
+
+  const download = document.createElement("a");
+  download.className = "button primary";
+  download.href = release.url.href;
+  if (release.url.origin === window.location.origin) download.download = "";
+  download.textContent = copy[language].download;
+  download.setAttribute("aria-label", copy[language].download + " " + title.textContent);
+
+  details.append(title);
+  if (description.textContent) details.append(description);
+  if (metadata.textContent) details.append(metadata);
+  item.append(details, download);
+  return item;
+}
+
+function renderCatalogue() {
+  const messages = copy[language];
+  retryButton.hidden = catalogueStatus !== "error";
+  releaseCount.hidden = true;
+  releaseList.replaceChildren();
+
+  if (catalogueStatus === "loading") {
+    showStatus(messages.loading);
+  } else if (catalogueStatus === "error") {
+    showStatus(messages.error, messages.errorDetail);
+  } else if (releases.length === 0) {
+    showStatus(messages.empty, messages.emptyDetail);
+  } else {
+    statusPanel.hidden = true;
+    releaseCount.textContent = language === "zh"
+      ? releases.length + " 项发布"
+      : releases.length + (releases.length === 1 ? " release" : " releases");
+    releaseCount.hidden = false;
+    releaseList.replaceChildren(...releases.map(renderRelease));
+  }
+}
+
+async function loadReleases() {
+  catalogueStatus = "loading";
+  renderCatalogue();
+
+  try {
+    const response = await fetch("./addons.json", { cache: "no-cache" });
+    if (!response.ok) throw new Error("Catalogue request failed");
+    const data = await response.json();
+    if (!Array.isArray(data[categoryId])) throw new Error("Invalid catalogue category");
+
+    releases = data[categoryId].map((release) => {
+      if (!localizedText(release?.name)) throw new Error("Missing release name");
+      return { ...release, url: downloadURL(release.downloadUrl) };
+    });
+    catalogueStatus = "ready";
+  } catch {
+    catalogueStatus = "error";
+  }
+
+  renderCatalogue();
+}
+
+for (const button of languageButtons) {
+  button.addEventListener("click", () => {
+    language = button.dataset.lang;
+    try {
+      window.localStorage.setItem("tao-addons-language", language);
+    } catch {
+      // Browser settings may prevent saving language preferences.
+    }
+    translate();
+  });
+}
+
+if (category) {
+  document.getElementById("home-view").hidden = true;
+  document.getElementById("catalog-view").hidden = false;
+  document.getElementById("catalog-title").textContent = category.title;
+
+  const illustration = document.getElementById("catalog-illustration");
+  illustration.src = "./assets/" + category.art + ".svg";
+  illustration.classList.add(category.art + "-art");
+
+  document.querySelector("[data-route='home']").removeAttribute("aria-current");
+  document.querySelector("[data-route='" + categoryId + "']").setAttribute("aria-current", "page");
+  retryButton.addEventListener("click", loadReleases);
+  loadReleases();
+}
+
+translate();
