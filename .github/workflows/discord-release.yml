@@ -1,0 +1,82 @@
+name: Discord release notices
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  announce:
+    if: ${{ github.repository == 'hutao888/tao-addons' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Notify the opted-in Discord role
+        env:
+          DISCORD_RELEASE_WEBHOOK: ${{ secrets.DISCORD_RELEASE_WEBHOOK }}
+          DISCORD_RELEASE_ROLE_ID: ${{ vars.DISCORD_RELEASE_ROLE_ID }}
+        shell: bash
+        run: |
+          node <<'TAO_RELEASE_JS'
+          (async () => {
+          const fs = require('node:fs');
+          const event = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
+          async function publish() {
+            const release = event.release;
+            const checkOnly = process.env.GITHUB_EVENT_NAME === 'workflow_dispatch';
+            if (!checkOnly && (event.action !== 'published' || !release || release.draft || release.prerelease)) {
+              console.log('Skipped: not a published stable release.');
+              return;
+            }
+            const role = process.env.DISCORD_RELEASE_ROLE_ID;
+            if (role && !/^\d{17,20}$/.test(role)) throw new Error('Invalid DISCORD_RELEASE_ROLE_ID.');
+            let webhook;
+            try { webhook = new URL(process.env.DISCORD_RELEASE_WEBHOOK); }
+            catch { throw new Error('Missing or invalid DISCORD_RELEASE_WEBHOOK.'); }
+            if (webhook.origin !== 'https://discord.com' || webhook.username || webhook.password ||
+                !/^\/api\/(?:v\d+\/)?webhooks\/\d{17,20}\/[\w-]+$/.test(webhook.pathname)) {
+              throw new Error('Invalid Discord webhook destination.');
+            }
+            webhook.search = '';
+            webhook.hash = '';
+            const channel = '1578308230461915196';
+            let identity;
+            try {
+              const res = await fetch(webhook, {redirect: 'error', signal: AbortSignal.timeout(15000)});
+              if (res.ok) identity = await res.json();
+            } catch {}
+            if (!identity || identity.channel_id !== channel) {
+              throw new Error('Could not verify the announcements webhook destination.');
+            }
+            if (checkOnly) {
+              console.log('Verified Tao Addons announcements webhook. No message was sent.');
+              return;
+            }
+            webhook.search = '?wait=true';
+            const target = new URL(release.html_url);
+            if (target.origin !== 'https://github.com' || target.username || target.password ||
+                !target.pathname.startsWith('/hutao888/tao-addons/releases/tag/')) {
+              throw new Error('Invalid Tao Addons release link.');
+            }
+            target.search = '';
+            target.hash = '';
+            const body = {
+              content: (role ? '<@&' + role + '> ' : '') + 'Tao Addons 新版本 / New release\n' + target.href,
+              allowed_mentions: { parse: [], roles: role ? [role] : [] }
+            };
+            let res;
+            try {
+              res = await fetch(webhook, {
+                method: 'POST', redirect: 'error', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body), signal: AbortSignal.timeout(15000)
+              });
+            } catch { throw new Error('Discord request failed.'); }
+            if (!res.ok) throw new Error('Discord returned HTTP ' + res.status + '.');
+            const message = await res.json();
+            if (!message.id || message.channel_id !== channel) {
+              throw new Error('Discord did not confirm delivery to the announcements channel.');
+            }
+            console.log('Discord message confirmed: ' + message.id);
+          }
+          return publish();
+          })().catch(error => { console.error(error.message); process.exitCode = 1; });
+          TAO_RELEASE_JS
