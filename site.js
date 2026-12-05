@@ -2,6 +2,12 @@
 
 const copy = {
   en: {
+    aircraftTitle: "Aircraft Add-ons",
+    airportTitle: "Airport Scenery",
+    aircraftPreview: "Coming soon: First Officer add-on",
+    airportPreview: "Coming soon: Xi’an Xianyang (ZLXY)",
+    comingSoon: "Coming soon",
+    roadmap: "Roadmap",
     skip: "Skip to content",
     navigation: "Main navigation",
     language: "Language",
@@ -26,7 +32,7 @@ const copy = {
     aircraftDescription: "Add-ons for your aircraft and flight deck.",
     airportDescription: "Airport scenery for your next destination.",
     allCollections: "All collections",
-    releases: "Releases",
+    releases: "Add-ons",
     loading: "Loading releases…",
     empty: "No releases yet",
     emptyDetail: "Downloads will appear here when add-ons are published.",
@@ -38,6 +44,12 @@ const copy = {
     footer: "Independent add-ons for Microsoft Flight Simulator 2024."
   },
   zh: {
+    aircraftTitle: "机上插件",
+    airportTitle: "机场地景",
+    aircraftPreview: "即将推出：副驾驶插件",
+    airportPreview: "即将推出：西安咸阳（ZLXY）",
+    comingSoon: "即将推出",
+    roadmap: "后续计划",
     skip: "跳到主要内容",
     navigation: "主导航",
     language: "语言",
@@ -55,14 +67,14 @@ const copy = {
     contactAction: "打开 GitHub Issues",
     contactPrivacy: "Issues 是公开的，发帖前请遮掉截图或日志中的个人信息。",
     heroTitle: "探索你的",
-    heroAccent: "下一段航程。",
+    heroAccent: "下一段航程",
     heroDescription: "浏览机上插件和机场地景，为下一次模拟飞行做好准备。",
     browse: "浏览插件",
     collections: "插件分类",
     aircraftDescription: "适用于飞机和驾驶舱的扩展插件。",
     airportDescription: "为你的下一站增添机场地景。",
     allCollections: "全部分类",
-    releases: "发布列表",
+    releases: "插件列表",
     loading: "正在加载发布列表…",
     empty: "暂无发布",
     emptyDetail: "插件发布后，下载链接会显示在这里。",
@@ -76,8 +88,56 @@ const copy = {
 };
 
 const categories = new Map([
-  ["aircraft", { title: "Tao Aircraft Addons", description: "aircraftDescription", art: "aircraft" }],
-  ["airports", { title: "Tao Airport", description: "airportDescription", art: "airport" }]
+  ["aircraft", {
+    "title": "aircraftTitle",
+    "description": "aircraftDescription",
+    "art": "aircraft",
+    "previews": [
+      {
+        "label": "comingSoon",
+        "code": "MSFS 2024",
+        "title": {
+          "en": "First Officer Add-on",
+          "zh": "副驾驶插件"
+        },
+        "detail": {
+          "en": "An upcoming add-on focused on the first officer’s side of the flight deck. Details and supported aircraft will be announced later.",
+          "zh": "一款面向副驾驶席的新插件，功能与支持机型将在后续公布。"
+        }
+      },
+      {
+        "label": "roadmap",
+        "code": "TAO HUD",
+        "title": {
+          "en": "Tao HUD: Updates & Future Aircraft",
+          "zh": "Tao HUD：优化与机型扩展"
+        },
+        "detail": {
+          "en": "We’ll keep refining the PMDG 777 version and plan to add support for the Boeing 757 and MD-11. We’ll consider the 767 if we find a well-made aircraft add-on suitable for integration.",
+          "zh": "现有 PMDG 777 版将逐步优化，计划适配波音 757 和 MD-11。若有完成度高并适合接入的 767 机模，再考虑适配。"
+        }
+      }
+    ]
+  }],
+  ["airports", {
+    "title": "airportTitle",
+    "description": "airportDescription",
+    "art": "airport",
+    "previews": [
+      {
+        "label": "comingSoon",
+        "code": "ZLXY · MSFS 2024",
+        "title": {
+          "en": "Xi’an Xianyang International Airport",
+          "zh": "西安咸阳国际机场"
+        },
+        "detail": {
+          "en": "Upcoming ZLXY airport scenery for Microsoft Flight Simulator 2024. Release details will be shared here when ready.",
+          "zh": "面向 Microsoft Flight Simulator 2024 的 ZLXY 机场地景。发布信息准备好后会在这里公布。"
+        }
+      }
+    ]
+  }]
 ]);
 
 const categoryId = new URLSearchParams(window.location.search).get("category");
@@ -106,7 +166,7 @@ function getInitialLanguage() {
 function translate() {
   const messages = copy[language];
   document.documentElement.lang = language === "zh" ? "zh-Hans" : "en";
-  document.title = category ? category.title + " · Tao Addons" : documentTitle;
+  document.title = category ? messages[category.title] + " · Tao Addons" : documentTitle;
 
   for (const element of document.querySelectorAll("[data-i18n]")) {
     element.textContent = messages[element.dataset.i18n];
@@ -121,6 +181,7 @@ function translate() {
   }
 
   if (category) {
+    document.getElementById("catalog-title").textContent = messages[category.title];
     document.getElementById("catalog-description").textContent = messages[category.description];
     renderCatalogue();
   }
@@ -224,6 +285,26 @@ function renderRelease(release) {
   return item;
 }
 
+function renderPreview(preview) {
+  const item = document.createElement("li");
+  item.className = "release-item release-preview";
+  const kicker = document.createElement("div");
+  kicker.className = "preview-kicker";
+  const state = document.createElement("span");
+  state.className = "preview-badge";
+  state.textContent = copy[language][preview.label];
+  const code = document.createElement("span");
+  code.className = "preview-code";
+  code.textContent = preview.code;
+  kicker.append(state, code);
+  const title = document.createElement("h3");
+  title.textContent = localizedText(preview.title);
+  const details = document.createElement("p");
+  details.textContent = localizedText(preview.detail);
+  item.append(kicker, title, details);
+  return item;
+}
+
 function renderCatalogue() {
   const messages = copy[language];
   retryButton.hidden = catalogueStatus !== "error";
@@ -235,7 +316,8 @@ function renderCatalogue() {
   } else if (catalogueStatus === "error") {
     showStatus(messages.error, messages.errorDetail);
   } else if (releases.length === 0) {
-    showStatus(messages.empty, messages.emptyDetail);
+    if (category.previews.length) statusPanel.hidden = true;
+    else showStatus(messages.empty, messages.emptyDetail);
   } else {
     statusPanel.hidden = true;
     releaseCount.textContent = language === "zh"
@@ -244,6 +326,8 @@ function renderCatalogue() {
     releaseCount.hidden = false;
     releaseList.replaceChildren(...releases.map(renderRelease));
   }
+
+  releaseList.append(...category.previews.map(renderPreview));
 }
 
 async function loadReleases() {
@@ -283,7 +367,6 @@ for (const button of languageButtons) {
 if (category) {
   document.getElementById("home-view").hidden = true;
   document.getElementById("catalog-view").hidden = false;
-  document.getElementById("catalog-title").textContent = category.title;
 
   const illustration = document.getElementById("catalog-illustration");
   illustration.src = "./assets/" + category.art + ".svg";

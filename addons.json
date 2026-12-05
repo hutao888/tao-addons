@@ -22,34 +22,6 @@
         },
         "screenshots": [
           {
-            "src": "./tao-hud-efvs.png",
-            "alt": {
-              "en": "Green HUD symbology with terrain at night",
-              "zh": "夜间 HUD 符号与地形画面"
-            }
-          },
-          {
-            "src": "./tao-hud-efb.png",
-            "alt": {
-              "en": "Tao HUD controls on the PMDG electronic flight bag",
-              "zh": "PMDG EFB 内的 Tao HUD 控制界面"
-            }
-          },
-          {
-            "src": "./tao-hud-combiner.png",
-            "alt": {
-              "en": "HUD combiner from below in the cockpit",
-              "zh": "驾驶舱内仰视 HUD 合成玻璃"
-            }
-          },
-          {
-            "src": "./tao-hud-bank-angle.png",
-            "alt": {
-              "en": "HUD bank-angle warning symbology",
-              "zh": "HUD 坡度警告符号"
-            }
-          },
-          {
             "src": "./tao-hud-exterior-close.png",
             "alt": {
               "en": "Close-up of the PMDG 777 nose and cockpit windows",
@@ -61,6 +33,41 @@
             "alt": {
               "en": "Side view of the PMDG 777 forward fuselage",
               "zh": "PMDG 777 前机身侧视图"
+            }
+          },
+          {
+            "src": "./tao-hud-combiner.png",
+            "alt": {
+              "en": "HUD combiner from below in the cockpit",
+              "zh": "驾驶舱内仰视 HUD 合成玻璃"
+            }
+          },
+          {
+            "src": "./tao-hud-in-sim-cover.png",
+            "alt": {
+              "en": "Green HUD guidance during a runway approach in MSFS 2024",
+              "zh": "MSFS 2024 跑道进近时的绿色 HUD 引导画面"
+            }
+          },
+          {
+            "src": "./tao-hud-efvs.png",
+            "alt": {
+              "en": "Green HUD symbology with terrain at night",
+              "zh": "夜间 HUD 符号与地形画面"
+            }
+          },
+          {
+            "src": "./tao-hud-bank-angle.png",
+            "alt": {
+              "en": "HUD bank-angle warning symbology",
+              "zh": "HUD 坡度警告符号"
+            }
+          },
+          {
+            "src": "./tao-hud-efb.png",
+            "alt": {
+              "en": "Tao HUD controls on the PMDG electronic flight bag",
+              "zh": "PMDG EFB 内的 Tao HUD 控制界面"
             }
           }
         ]
