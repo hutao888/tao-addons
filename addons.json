@@ -2,8 +2,8 @@
   "aircraft": [
     {
       "name": {
-        "en": "Tao HUD for PMDG 777",
-        "zh": "Tao HUD · PMDG 777 抬头显示器"
+        "en": "Tao Hud CLS HGS67XX",
+        "zh": "Tao Hud CLS HGS67XX"
       },
       "description": {
         "en": "Trial build for MSFS 2024. Adds a ClearVision-style HUD, EFVS thermal terrain and EFB controls. Requires PMDG 777F, 777-300ER, 777-200LR or 777-200ER.",
@@ -11,7 +11,60 @@
       },
       "version": "v0.5.0",
       "releaseDate": "2026-12-04",
-      "downloadUrl": "https://github.com/hutao888/tao-addons/releases/download/tao-hud-v0.5.0-test/Tao-HUD-PMDG777-Testv0.5.0-MSFS2024.zip"
+      "downloadUrl": "https://github.com/hutao888/tao-addons/releases/download/tao-hud-v0.5.0-test/Tao-HUD-PMDG777-Testv0.5.0-MSFS2024.zip",
+      "media": {
+        "cover": {
+          "src": "./tao-hud-cover.png",
+          "alt": {
+            "en": "Tao HUD v0.5.0 trial cover art showing a cockpit and green HUD",
+            "zh": "Tao HUD v0.5.0 试用版封面，展示驾驶舱与绿色 HUD"
+          }
+        },
+        "screenshots": [
+          {
+            "src": "./tao-hud-efvs.png",
+            "alt": {
+              "en": "Green HUD symbology with terrain at night",
+              "zh": "夜间 HUD 符号与地形画面"
+            }
+          },
+          {
+            "src": "./tao-hud-efb.png",
+            "alt": {
+              "en": "Tao HUD controls on the PMDG electronic flight bag",
+              "zh": "PMDG EFB 内的 Tao HUD 控制界面"
+            }
+          },
+          {
+            "src": "./tao-hud-combiner.png",
+            "alt": {
+              "en": "HUD combiner from below in the cockpit",
+              "zh": "驾驶舱内仰视 HUD 合成玻璃"
+            }
+          },
+          {
+            "src": "./tao-hud-bank-angle.png",
+            "alt": {
+              "en": "HUD bank-angle warning symbology",
+              "zh": "HUD 坡度警告符号"
+            }
+          },
+          {
+            "src": "./tao-hud-exterior-close.png",
+            "alt": {
+              "en": "Close-up of the PMDG 777 nose and cockpit windows",
+              "zh": "PMDG 777 机头与驾驶舱玻璃特写"
+            }
+          },
+          {
+            "src": "./tao-hud-exterior-wide.png",
+            "alt": {
+              "en": "Side view of the PMDG 777 forward fuselage",
+              "zh": "PMDG 777 前机身侧视图"
+            }
+          }
+        ]
+      }
     }
   ],
   "airports": []

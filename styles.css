@@ -351,6 +351,16 @@ img { display: block; max-width: 100%; }
 .release-item .button { flex: 0 0 auto; }
 .release-meta { font-size: .875rem; }
 
+.release-item.with-media { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.release-media { grid-column: 1 / -1; min-width: 0; }
+.release-media h4 { margin: 1rem 0 .625rem; font-size: 1rem; }
+.release-cover, .release-shot { display: block; overflow: hidden; border: 1px solid var(--line); border-radius: .5rem; background: #232c28; }
+.release-cover img { width: 100%; height: auto; max-height: 30rem; object-fit: contain; }
+.release-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; }
+.release-shot img { width: 100%; aspect-ratio: 16 / 10; object-fit: contain; }
+@media (max-width: 46rem) { .release-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 32rem) { .release-item.with-media { grid-template-columns: minmax(0, 1fr); } }
+
 .community { padding-block: clamp(1.65rem, 4vw, 3.25rem) clamp(2.5rem, 6vw, 4.5rem); }
 .community:focus { outline: none; }
 .community-heading { display: block; }

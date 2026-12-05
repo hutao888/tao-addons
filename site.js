@@ -34,6 +34,7 @@ const copy = {
     errorDetail: "Try loading the catalogue again.",
     retry: "Try again",
     download: "Download",
+    screenshots: "In-sim screenshots",
     footer: "Independent add-ons for Microsoft Flight Simulator 2024."
   },
   zh: {
@@ -69,6 +70,7 @@ const copy = {
     errorDetail: "请重新加载插件目录。",
     retry: "重试",
     download: "下载",
+    screenshots: "实机截图",
     footer: "适用于 Microsoft Flight Simulator 2024 的独立插件。"
   }
 };
@@ -150,6 +152,36 @@ function downloadURL(value) {
   return url;
 }
 
+function renderReleaseMedia(media) {
+  if (!media?.cover || !Array.isArray(media.screenshots) || !media.screenshots.length) return null;
+  if (!/^\.\/tao-hud-[a-z-]+\.png$/.test(media.cover.src)) return null;
+  const wrap = document.createElement("div");
+  wrap.className = "release-media";
+
+  const addImage = (parent, picture, className) => {
+    if (!/^\.\/tao-hud-[a-z-]+\.png$/.test(picture?.src)) return;
+    const link = document.createElement("a");
+    link.className = className;
+    link.href = picture.src;
+    const image = document.createElement("img");
+    image.src = picture.src;
+    image.alt = localizedText(picture.alt);
+    image.loading = "lazy";
+    image.decoding = "async";
+    link.append(image);
+    parent.append(link);
+  };
+
+  addImage(wrap, media.cover, "release-cover");
+  const heading = document.createElement("h4");
+  heading.textContent = copy[language].screenshots;
+  const grid = document.createElement("div");
+  grid.className = "release-gallery";
+  for (const shot of media.screenshots) addImage(grid, shot, "release-shot");
+  wrap.append(heading, grid);
+  return wrap;
+}
+
 function renderRelease(release) {
   const item = document.createElement("li");
   item.className = "release-item";
@@ -184,6 +216,11 @@ function renderRelease(release) {
   if (description.textContent) details.append(description);
   if (metadata.textContent) details.append(metadata);
   item.append(details, download);
+  const media = renderReleaseMedia(release.media);
+  if (media) {
+    item.classList.add("with-media");
+    item.append(media);
+  }
   return item;
 }
 
