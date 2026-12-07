@@ -2,6 +2,14 @@
 
 const copy = {
   en: {
+    downloadsLabel: "GitHub downloads",
+    readmeHeading: "Read the README before installing",
+    readmeText: "Close MSFS 2024 and follow the README in the ZIP. This installer replaces older conflicting Tao HUD packages, registers a companion bridge to start with the simulator, and enables PMDG SDK data broadcast. Do not use the old drag-and-drop method.",
+    timeline: "Version history",
+    currentVersion: "Current version",
+    fixed: "Fixed",
+    added: "Added",
+    earlierZip: "Download archived ZIP",
     aircraftTitle: "Aircraft Add-ons",
     airportTitle: "Airport Scenery",
     aircraftPreview: "Coming soon: First Officer add-on",
@@ -44,6 +52,14 @@ const copy = {
     footer: "Independent add-ons for Microsoft Flight Simulator 2024."
   },
   zh: {
+    downloadsLabel: "GitHub 下载量",
+    readmeHeading: "安装前必须读完 README",
+    readmeText: "请先退出 MSFS 2024，再按 ZIP 内的 README 操作。本版会替换旧版冲突包、注册随模拟器启动的本地桥接程序，并启用 PMDG SDK 数据广播。不要沿用旧版的 Community 拖拽安装方式。",
+    timeline: "版本时间线",
+    currentVersion: "当前版本",
+    fixed: "修正",
+    added: "新增",
+    earlierZip: "下载旧版 ZIP",
     aircraftTitle: "机上插件",
     airportTitle: "机场地景",
     aircraftPreview: "即将推出：副驾驶插件",
@@ -152,6 +168,7 @@ const retryButton = document.getElementById("retry");
 let language = getInitialLanguage();
 let releases = [];
 let catalogueStatus = "loading";
+const downloadCounts = new Map();
 
 function getInitialLanguage() {
   try {
@@ -239,9 +256,92 @@ function renderReleaseMedia(media) {
   const grid = document.createElement("div");
   grid.className = "release-gallery";
   for (const shot of media.screenshots) addImage(grid, shot, "release-shot");
-  wrap.append(heading, grid);
+  wrap.append(heading);
+  if (media.caption) wrap.append(ui("p", localizedText(media.caption), "gallery-caption"));
+  wrap.append(grid);
   return wrap;
 }
+
+function ui(tag, text, className) {
+  const e = document.createElement(tag);
+  if (className) e.className = className;
+  if (text) e.textContent = text;
+  return e;
+}
+
+function renderInstallNotice(release) {
+  if (release.requiresPackagedReadme !== true) return null;
+  const t = copy[language];
+  const notice = ui("aside", "", "release-install");
+  notice.append(ui("strong", t.readmeHeading), ui("p", t.readmeText));
+  return notice;
+}
+
+function renderTimeline(release) {
+  if (!Array.isArray(release.notes) || !release.notes.length) return null;
+  const t = copy[language];
+  const section = ui("section", "", "release-history");
+  section.setAttribute("aria-label", t.timeline);
+  const rail = ui("ol", "", "version-rail");
+  [release, ...(release.history || [])].forEach((v, index) => {
+    const row = ui("li"), details = ui("details"), summary = ui("summary");
+    summary.append(ui("strong", v.version));
+    const date = new Date(v.releaseDate + "T00:00:00Z");
+    if (!Number.isNaN(date.valueOf())) {
+      const label = new Intl.DateTimeFormat(document.documentElement.lang, {dateStyle:"medium", timeZone:"UTC"}).format(date);
+      const time = ui("time", label, "version-date");
+      time.dateTime = v.releaseDate;
+      summary.append(time);
+    }
+    if (index === 0) {
+      details.open = true;
+      summary.append(ui("span", t.currentVersion, "version-current"));
+    }
+    details.append(summary);
+    for (const group of ["fixed", "added"]) {
+      const notes = (v.notes || []).filter(note => note.group === group);
+      if (!notes.length) continue;
+      const list = ui("ul");
+      for (const note of notes) {
+        const li = ui("li");
+        li.append(ui("strong", localizedText(note.title)), ui("p", localizedText(note.detail)));
+        list.append(li);
+      }
+      details.append(ui("h5", t[group], "version-group"), list);
+    }
+    if (index > 0 && v.downloadUrl) {
+      const zip = ui("a", t.earlierZip, "back-link archive-download");
+      zip.href = downloadURL(v.downloadUrl).href;
+      details.append(zip);
+    }
+    row.append(details);
+    rail.append(row);
+  });
+  section.append(ui("h4", t.timeline), rail);
+  return section;
+}
+
+function renderCount(element, release) {
+  if (release.url.origin !== "https://github.com") return;
+  const parts = /^\/hutao888\/tao-addons\/releases\/download\/([\w.-]+)\/([\w.-]+\.zip)$/.exec(release.url.pathname);
+  if (!parts) return;
+  const [, tag, name] = parts, key = release.url.href;
+  if (!downloadCounts.has(key)) {
+    const url = "https://api.github.com/repos/hutao888/tao-addons/releases/tags/" + encodeURIComponent(tag);
+    downloadCounts.set(key, fetch(url, { headers: { Accept: "application/vnd.github+json" }, credentials: "omit", signal: AbortSignal.timeout(7000) })
+      .then(res => { if (!res.ok) throw Error("Download count unavailable"); return res.json(); })
+      .then(data => {
+        const n = data.assets?.find(a => a.name === name && a.browser_download_url === key)?.download_count;
+        return Number.isSafeInteger(n) && n >= 0 ? n : null;
+      }).catch(() => null));
+  }
+  downloadCounts.get(key).then(n => {
+    if (n === null || !element.isConnected) return;
+    element.textContent = copy[language].downloadsLabel + " · " + new Intl.NumberFormat(document.documentElement.lang).format(n);
+    element.hidden = false;
+  });
+}
+
 
 function renderRelease(release) {
   const item = document.createElement("li");
@@ -270,13 +370,23 @@ function renderRelease(release) {
   download.className = "button primary";
   download.href = release.url.href;
   if (release.url.origin === window.location.origin) download.download = "";
-  download.textContent = copy[language].download;
+  download.textContent = copy[language].download + (release.requiresPackagedReadme ? " " + release.version : "");
   download.setAttribute("aria-label", copy[language].download + " " + title.textContent);
 
   details.append(title);
   if (description.textContent) details.append(description);
   if (metadata.textContent) details.append(metadata);
-  item.append(details, download);
+  const actions = ui("div", "", "release-actions");
+  const count = ui("small", "", "release-download-count");
+  count.hidden = true;
+  actions.append(download, count);
+  if (release.requiresPackagedReadme) renderCount(count, release);
+  item.append(details, actions);
+  const notice = renderInstallNotice(release);
+  const timeline = renderTimeline(release);
+  if (notice || timeline) item.classList.add("with-media");
+  if (notice) item.append(notice);
+  if (timeline) item.append(timeline);
   const media = renderReleaseMedia(release.media);
   if (media) {
     item.classList.add("with-media");
