@@ -171,7 +171,10 @@ let catalogueStatus = "loading";
 const downloadStats = new Map([
   ["tao-hud", {
     snapshot: "./hud-downloads-seed.json",
-    ledger: "https://raw.githubusercontent.com/hutao888/tao-addons/hud-download-data/hud-downloads.json"
+    ledger: "https://raw.githubusercontent.com/hutao888/tao-addons/hud-download-data/hud-downloads.json",
+    api: "https://api.github.com/repos/hutao888/tao-addons",
+    tags: /^tao-hud-v[\w.-]+$/i,
+    zips: /^Tao-HUD-PMDG777-[\w.-]+\.zip$/i
   }]
 ]);
 const downloadCounts = new Map();
@@ -327,21 +330,56 @@ function renderTimeline(release) {
   return section;
 }
 
+async function fetchDownloadData(url) {
+  const response = await fetch(url, { credentials: "omit", signal: AbortSignal.timeout(5000), cache: "no-cache" });
+  if (!response.ok) throw Error("Download data unavailable");
+  return response;
+}
+
+async function getHudDownloadTotal(project, sources) {
+  const readLedger = async (url) => {
+    const data = await (await fetchDownloadData(url)).json();
+    if (data.project !== project || !Array.isArray(data.assets)) throw Error("Invalid download ledger");
+    return data.assets;
+  };
+  const readPages = async (path) => {
+    const items = [];
+    let href = sources.api + path + "?per_page=100";
+    while (href) {
+      const page = await fetchDownloadData(href);
+      const data = await page.json();
+      if (!Array.isArray(data)) throw Error("Invalid release list");
+      items.push(...data);
+      href = /<([^>]+)>; rel="next"/.exec(page.headers.get("link") ?? "")?.[1];
+      if (href && !href.startsWith(sources.api + "/")) throw Error("Invalid release page link");
+    }
+    return items;
+  };
+  const readLive = async () => {
+    const releases = (await readPages("/releases")).filter(r => !r.draft && sources.tags.test(r.tag_name));
+    return (await Promise.all(releases.map(r => Array.isArray(r.assets) && r.assets.length < 30 ?
+      r.assets : readPages("/releases/" + r.id + "/assets")))).flat()
+      .filter(a => a.state === "uploaded" && sources.zips.test(a.name));
+  };
+  const results = await Promise.allSettled([readLedger(sources.snapshot), readLedger(sources.ledger), readLive()]);
+  const counts = new Map();
+  for (const result of results) {
+    if (result.status !== "fulfilled") continue;
+    for (const { id, download_count: n } of result.value) {
+      if (!Number.isSafeInteger(id) || id <= 0 || !Number.isSafeInteger(n) || n < 0) continue;
+      counts.set(id, Math.max(counts.get(id) ?? 0, n));
+    }
+  }
+  if (!counts.size) return null;
+  const total = Array.from(counts.values()).reduce((sum, n) => sum + n, 0);
+  return Number.isSafeInteger(total) ? total : null;
+}
+
 function renderCount(element, release) {
   const key = release.downloadStatsId;
   const sources = downloadStats.get(key);
   if (!sources) return;
-  if (!downloadCounts.has(key)) {
-    const read = async (url) => {
-      const response = await fetch(url, { credentials: "omit", signal: AbortSignal.timeout(5000), cache: "no-cache" });
-      if (!response.ok) throw Error("Download count unavailable");
-      const { project, total } = await response.json();
-      if (project !== key || !Number.isSafeInteger(total) || total < 0) throw Error("Invalid download total");
-      return total;
-    };
-    downloadCounts.set(key, Promise.all([read(sources.ledger).catch(() => null), read(sources.snapshot).catch(() => null)])
-      .then(values => values.some(n => n !== null) ? Math.max(...values) : null));
-  }
+  if (!downloadCounts.has(key)) downloadCounts.set(key, getHudDownloadTotal(key, sources));
   downloadCounts.get(key).then(n => {
     if (n === null || !element.isConnected) return;
     element.textContent = copy[language].downloadsLabel + " · " + new Intl.NumberFormat(document.documentElement.lang).format(n);
