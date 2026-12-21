@@ -30,6 +30,12 @@ Microsoft Flight Simulator 2024 的中英双语插件目录。网站由静态 HT
 
 将示例值换成真实信息。用 `YYYY-MM-DD` 格式填写发布日期。提交目录更新后，GitHub Pages 会重新发布网站。
 
+## Tao HUD 累计下载量
+
+官网累计统计本仓库各公开 Tao HUD 版本（含测试版）安装 ZIP 的 GitHub 下载量，不含源码压缩包或其他平台。同步流程每小时及发布更新时记录各附件 ID 的最高已知下载量；附件下架后，已经记录的数字仍保留。
+
+替换同名 ZIP 时，优先把旧附件改名为带有 -archive-日期 后缀的 ZIP，再上传同名新包。这样旧附件 ID 和完整的计数都会保留，官网当前下载链接也不变。如果必须删除旧附件，先在 Actions 手动运行 **Sync Tao HUD download total**，等成功后再删除，避免漏掉最后一次同步之后的下载。GitHub 无法补查在首次记录前已经删除的附件计数。
+
 ## 本地预览
 
 在此目录中运行 `python3 -m http.server 3000`，然后打开 `http://localhost:3000/`。

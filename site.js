@@ -2,7 +2,7 @@
 
 const copy = {
   en: {
-    downloadsLabel: "GitHub downloads",
+    downloadsLabel: "Total GitHub downloads",
     readmeHeading: "Read the README before installing",
     readmeText: "Close MSFS 2024 and follow the README in the ZIP. This installer replaces older conflicting Tao HUD packages, registers a companion bridge to start with the simulator, and enables PMDG SDK data broadcast. Do not use the old drag-and-drop method.",
     timeline: "Version history",
@@ -52,7 +52,7 @@ const copy = {
     footer: "Independent add-ons for Microsoft Flight Simulator 2024."
   },
   zh: {
-    downloadsLabel: "GitHub 下载量",
+    downloadsLabel: "GitHub 累计下载量",
     readmeHeading: "安装前必须读完 README",
     readmeText: "请先退出 MSFS 2024，再按 ZIP 内的 README 操作。本版会替换旧版冲突包、注册随模拟器启动的本地桥接程序，并启用 PMDG SDK 数据广播。不要沿用旧版的 Community 拖拽安装方式。",
     timeline: "版本时间线",
@@ -168,6 +168,12 @@ const retryButton = document.getElementById("retry");
 let language = getInitialLanguage();
 let releases = [];
 let catalogueStatus = "loading";
+const downloadStats = new Map([
+  ["tao-hud", {
+    snapshot: "./hud-downloads-seed.json",
+    ledger: "https://raw.githubusercontent.com/hutao888/tao-addons/hud-download-data/hud-downloads.json"
+  }]
+]);
 const downloadCounts = new Map();
 
 function getInitialLanguage() {
@@ -322,18 +328,19 @@ function renderTimeline(release) {
 }
 
 function renderCount(element, release) {
-  if (release.url.origin !== "https://github.com") return;
-  const parts = /^\/hutao888\/tao-addons\/releases\/download\/([\w.-]+)\/([\w.-]+\.zip)$/.exec(release.url.pathname);
-  if (!parts) return;
-  const [, tag, name] = parts, key = release.url.href;
+  const key = release.downloadStatsId;
+  const sources = downloadStats.get(key);
+  if (!sources) return;
   if (!downloadCounts.has(key)) {
-    const url = "https://api.github.com/repos/hutao888/tao-addons/releases/tags/" + encodeURIComponent(tag);
-    downloadCounts.set(key, fetch(url, { headers: { Accept: "application/vnd.github+json" }, credentials: "omit", signal: AbortSignal.timeout(7000) })
-      .then(res => { if (!res.ok) throw Error("Download count unavailable"); return res.json(); })
-      .then(data => {
-        const n = data.assets?.find(a => a.name === name && a.browser_download_url === key)?.download_count;
-        return Number.isSafeInteger(n) && n >= 0 ? n : null;
-      }).catch(() => null));
+    const read = async (url) => {
+      const response = await fetch(url, { credentials: "omit", signal: AbortSignal.timeout(5000), cache: "no-cache" });
+      if (!response.ok) throw Error("Download count unavailable");
+      const { project, total } = await response.json();
+      if (project !== key || !Number.isSafeInteger(total) || total < 0) throw Error("Invalid download total");
+      return total;
+    };
+    downloadCounts.set(key, Promise.all([read(sources.ledger).catch(() => null), read(sources.snapshot).catch(() => null)])
+      .then(values => values.some(n => n !== null) ? Math.max(...values) : null));
   }
   downloadCounts.get(key).then(n => {
     if (n === null || !element.isConnected) return;
@@ -380,7 +387,7 @@ function renderRelease(release) {
   const count = ui("small", "", "release-download-count");
   count.hidden = true;
   actions.append(download, count);
-  if (release.requiresPackagedReadme) renderCount(count, release);
+  if (release.downloadStatsId) renderCount(count, release);
   item.append(details, actions);
   const notice = renderInstallNotice(release);
   const timeline = renderTimeline(release);

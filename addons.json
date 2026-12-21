@@ -10,6 +10,7 @@
         "zh": "MSFS 2024 试用版，包含 ClearVision 风格 HUD、EFVS 热成像地形及 EFB 控制。需安装 PMDG 777F、777-300ER、777-200LR 或 777-200ER。"
       },
       "version": "v0.5.1",
+      "downloadStatsId": "tao-hud",
       "releaseDate": "2026-12-07",
       "downloadUrl": "https://github.com/hutao888/tao-addons/releases/download/tao-hud-v0.5.1/Tao-HUD-PMDG777-v0.5.1-MSFS2024.zip",
       "media": {
