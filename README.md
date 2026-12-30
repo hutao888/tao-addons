@@ -42,8 +42,6 @@ Microsoft Flight Simulator 2024 的中英双语插件目录。网站由静态 HT
 
 ## 许可 / License
 
-[MIT-NC · Tao Addons 非商业许可](LICENSE)
+[MITNC-1.0 · MIT + NO CLAUDE](LICENSE)
 
-仅限非商业用途。商业使用须事先取得书面许可。第三方内容保留各自许可。
-
-Noncommercial use only. Commercial use requires prior written permission. Third-party materials retain their own licenses.
+第三方内容保留各自许可。 / Third-party materials retain their own licenses.
