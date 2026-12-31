@@ -4,7 +4,7 @@ const copy = {
   en: {
     downloadsLabel: "Total GitHub downloads",
     readmeHeading: "Read the README before installing",
-    readmeText: "Close MSFS 2024 and follow the README in the ZIP. This installer replaces older conflicting Tao HUD packages, registers a companion bridge to start with the simulator, and enables PMDG SDK data broadcast. Do not use the old drag-and-drop method.",
+    readmeText: "Close MSFS 2024 and remove the old version. Read the included README and extract zzzzz-tao-hud-pmdg777 into Community. Double-click the optional TaoVision.exe to toggle startup. Full sync requires EnableDataBroadcast=1 in 777_Options.ini.",
     timeline: "Version history",
     currentVersion: "Current version",
     fixed: "Fixed",
@@ -54,7 +54,7 @@ const copy = {
   zh: {
     downloadsLabel: "GitHub 累计下载量",
     readmeHeading: "安装前必须读完 README",
-    readmeText: "请先退出 MSFS 2024，再按 ZIP 内的 README 操作。本版会替换旧版冲突包、注册随模拟器启动的本地桥接程序，并启用 PMDG SDK 数据广播。不要沿用旧版的 Community 拖拽安装方式。",
+    readmeText: "退出 MSFS 2024，先移除旧版，再按 ZIP 内 README 将 zzzzz-tao-hud-pmdg777 放入 Community。TaoVision.exe 为可选增强，双击设置或取消自启。完整同步需在 777_Options.ini 设置 EnableDataBroadcast=1。",
     timeline: "版本时间线",
     currentVersion: "当前版本",
     fixed: "修正",

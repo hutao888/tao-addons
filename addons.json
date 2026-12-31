@@ -6,13 +6,13 @@
         "zh": "Tao Hud CLS HGS67XX"
       },
       "description": {
-        "en": "Trial build for MSFS 2024. Adds a ClearVision-style HUD, EFVS thermal terrain and EFB controls. Requires PMDG 777F, 777-300ER, 777-200LR or 777-200ER.",
-        "zh": "MSFS 2024 试用版，包含 ClearVision 风格 HUD、EFVS 热成像地形及 EFB 控制。需安装 PMDG 777F、777-300ER、777-200LR 或 777-200ER。"
+        "zh": "适用于 MSFS 2024 的 PMDG 777 全系平显，包含合成地形、EFB 控制与可选的 TaoVision Pixel 视觉增强。",
+        "en": "A HUD for the PMDG 777 family in MSFS 2024 with synthetic terrain, EFB controls and optional TaoVision Pixel enhancement."
       },
-      "version": "v0.5.1",
+      "version": "v0.5.2",
       "downloadStatsId": "tao-hud",
-      "releaseDate": "2026-12-07",
-      "downloadUrl": "https://github.com/hutao888/tao-addons/releases/download/tao-hud-v0.5.1/Tao-HUD-PMDG777-v0.5.1-MSFS2024.zip",
+      "releaseDate": "2026-12-31",
+      "downloadUrl": "https://github.com/hutao888/tao-addons/releases/download/tao-hud-v0.5.2/Tao-HUD-PMDG777-v0.5.2.zip",
       "media": {
         "cover": {
           "src": "./tao-hud-cover.png",
@@ -79,6 +79,156 @@
       },
       "history": [
         {
+          "version": "v0.5.1",
+          "releaseDate": "2026-12-07",
+          "downloadUrl": "https://github.com/hutao888/tao-addons/releases/download/tao-hud-v0.5.1/Tao-HUD-PMDG777-v0.5.1-MSFS2024.zip",
+          "notes": [
+            {
+              "group": "fixed",
+              "title": {
+                "zh": "地形与跑道对齐",
+                "en": "Terrain and runway alignment"
+              },
+              "detail": {
+                "zh": "按 777F／200 系列与 777-300ER 分别补偿机长眼点；修正坡度跑道标高重复补偿，EVS/SVS 也会随组合镜微调同步。",
+                "en": "Added variant-specific captain’s eyepoint compensation, fixed double-counted sloped-runway elevation, and synced EVS/SVS with combiner adjustments."
+              }
+            },
+            {
+              "group": "fixed",
+              "title": {
+                "zh": "起飞与离地 FD",
+                "en": "Takeoff and liftoff flight director"
+              },
+              "detail": {
+                "zh": "放开大迎角离地时的纵向限制，移除低于 55 ft RA 时的空中 FD 显示盲区，并逐帧清除旧误差数据。",
+                "en": "Removed the high-angle vertical clamp and airborne display gap below 55 ft RA, and cleared stale flight director data each frame."
+              }
+            },
+            {
+              "group": "fixed",
+              "title": {
+                "zh": "VNAV 与 ILS 显示",
+                "en": "VNAV and ILS indications"
+              },
+              "detail": {
+                "zh": "修正 VNAV 偏差方向及显示，区分 ILS 菱形实心／满偏空心，并在 ILS 下滑道激活时让出 VNAV 通道。",
+                "en": "Corrected VNAV deviation direction and display, distinguished solid and pegged hollow ILS diamonds, and gave the active ILS glideslope priority."
+              }
+            },
+            {
+              "group": "fixed",
+              "title": {
+                "zh": "速度包线与地面误报",
+                "en": "Speed envelope and false ground alerts"
+              },
+              "detail": {
+                "zh": "修正超速和失速带，补齐高／低速琥珀色机动警戒带，避免停机或低速滑行时误警。",
+                "en": "Corrected overspeed and stall bands, restored amber maneuvering bands, and suppressed false alerts while parked or taxiing slowly."
+              }
+            },
+            {
+              "group": "fixed",
+              "title": {
+                "zh": "接地与滑跑显示",
+                "en": "Touchdown and rollout display"
+              },
+              "detail": {
+                "zh": "修复接地渲染中断；即使没有匹配的跑道数据，也能进入 ROLLOUT。重新排列减速率标尺和实时刹车条。",
+                "en": "Fixed a touchdown rendering freeze, made ROLLOUT available without a runway database match, and revised the deceleration scale and live braking bar."
+              }
+            },
+            {
+              "group": "fixed",
+              "title": {
+                "zh": "白昼地形与 HUD 底框",
+                "en": "Daylight terrain and HUD backgrounds"
+              },
+              "detail": {
+                "zh": "重调 61 级 P43 热成像色阶，去除不透明符号底框。地面隐藏孤立航向读数并抑制 3D 地形，在 50–150 ft RA 平滑过渡。",
+                "en": "Recalibrated the 61-step P43 palette, removed opaque symbol backgrounds, hid orphaned ground heading readouts, and added a 50–150 ft RA terrain fade."
+              }
+            },
+            {
+              "group": "fixed",
+              "title": {
+                "zh": "组合镜与机体材质",
+                "en": "Combiner and housing materials"
+              },
+              "detail": {
+                "zh": "采用更通透、低饱和的浅烟灰微紫镀膜，并压深顶部 HUD 组件外壳。",
+                "en": "Recalibrated the combiner to a clearer, subtly tinted optical coating and darkened the overhead HUD housing."
+              }
+            },
+            {
+              "group": "fixed",
+              "title": {
+                "zh": "模式提示时长",
+                "en": "Mode-change notifications"
+              },
+              "detail": {
+                "zh": "模式提示缩短到 1.2 秒，自动切换飞行阶段不再重复弹出。",
+                "en": "Shortened notifications to 1.2 seconds and suppressed duplicate popups during automatic phase changes."
+              }
+            },
+            {
+              "group": "added",
+              "title": {
+                "zh": "PMDG 777 原生数据同步",
+                "en": "Native PMDG 777 data sync"
+              },
+              "detail": {
+                "zh": "新增 PFD 原生速度包线、扩展 ILS 刻度，以及 LNAV／VNAV RNP／ANP 偏差显示。",
+                "en": "Added native PFD speed-envelope data, expanded ILS scales, and LNAV/VNAV RNP/ANP deviations."
+              }
+            },
+            {
+              "group": "added",
+              "title": {
+                "zh": "实景跑道标高与坡度探测",
+                "en": "Live runway elevation and slope probing"
+              },
+              "detail": {
+                "zh": "从 15 NM 外探测模拟器中匹配跑道的入口与末端高程，加入高架跑道保护（例如 LPMA）。",
+                "en": "Probes matching simulator runway endpoints from 15 NM out, with a guard for elevated runways such as LPMA."
+              }
+            },
+            {
+              "group": "added",
+              "title": {
+                "zh": "HGS-6700 内部模型",
+                "en": "HGS-6700 internal model"
+              },
+              "detail": {
+                "zh": "重建 20 个零件、52,487 个三角面，包括散热格栅、航电插头、消光挡板、组合镜框及铰链。",
+                "en": "Rebuilt 20 parts totaling 52,487 triangles, including louvers, the avionics connector, optical baffles, combiner trim, and the hinge."
+              }
+            },
+            {
+              "group": "added",
+              "title": {
+                "zh": "智能 AUTO，手动优先",
+                "en": "Smart AUTO with manual override"
+              },
+              "detail": {
+                "zh": "自动识别地面、起飞、巡航、进近、最后进近、滑跑六个阶段；手动切换优先，再按 AUTO 恢复。",
+                "en": "Recognizes six flight phases from ground to rollout. Manual changes take priority until AUTO is selected again."
+              }
+            },
+            {
+              "group": "added",
+              "title": {
+                "zh": "离线全球跑道库扩充",
+                "en": "Expanded offline runway database"
+              },
+              "detail": {
+                "zh": "扩充至 617 条跑道，新增含马德拉 LPMA 在内的 35 座机场。",
+                "en": "Expanded to 617 runways, adding 35 airports including Madeira (LPMA)."
+              }
+            }
+          ]
+        },
+        {
           "version": "v0.5.0",
           "releaseDate": "2026-12-04",
           "downloadUrl": "https://github.com/hutao888/tao-addons/releases/download/tao-hud-v0.5.0-test/Tao-HUD-PMDG777-Testv0.5.0-MSFS2024.zip",
@@ -101,144 +251,144 @@
         {
           "group": "fixed",
           "title": {
-            "zh": "地形与跑道对齐",
-            "en": "Terrain and runway alignment"
+            "zh": "数字滚轮",
+            "en": "Rolling digits"
           },
           "detail": {
-            "zh": "按 777F／200 系列与 777-300ER 分别补偿机长眼点；修正坡度跑道标高重复补偿，EVS/SVS 也会随组合镜微调同步。",
-            "en": "Added variant-specific captain’s eyepoint compensation, fixed double-counted sloped-runway elevation, and synced EVS/SVS with combiner adjustments."
+            "zh": "修正高度负号、进位、前导零及数字重叠，重新对齐 20 ft 滚轮。",
+            "en": "Corrected minus signs, carry timing, leading zeros and overlapping digits. Realigned the 20 ft drum."
           }
         },
         {
           "group": "fixed",
           "title": {
-            "zh": "起飞与离地 FD",
-            "en": "Takeoff and liftoff flight director"
+            "zh": "飞行阶段",
+            "en": "Flight phases"
           },
           "detail": {
-            "zh": "放开大迎角离地时的纵向限制，移除低于 55 ft RA 时的空中 FD 显示盲区，并逐帧清除旧误差数据。",
-            "en": "Removed the high-angle vertical clamp and airborne display gap below 55 ft RA, and cleared stale flight director data each frame."
+            "zh": "修正中断起飞、复飞和离地时的阶段误判，完善回放与断电重置。",
+            "en": "Corrected phase transitions during rejected takeoffs, go-arounds and liftoff. Improved replay and power resets."
           }
         },
         {
           "group": "fixed",
           "title": {
-            "zh": "VNAV 与 ILS 显示",
-            "en": "VNAV and ILS indications"
+            "zh": "跑道几何",
+            "en": "Runway geometry"
           },
           "detail": {
-            "zh": "修正 VNAV 偏差方向及显示，区分 ILS 菱形实心／满偏空心，并在 ILS 下滑道激活时让出 VNAV 通道。",
-            "en": "Corrected VNAV deviation direction and display, distinguished solid and pegged hollow ILS diamonds, and gave the active ILS glideslope priority."
+            "zh": "计入跑道坡度，修正飞越接地区后下滑指示跳变。",
+            "en": "Accounted for runway slope and corrected abrupt glidepath changes past the touchdown zone."
           }
         },
         {
           "group": "fixed",
           "title": {
-            "zh": "速度包线与地面误报",
-            "en": "Speed envelope and false ground alerts"
+            "zh": "警告逻辑",
+            "en": "Warning logic"
           },
           "detail": {
-            "zh": "修正超速和失速带，补齐高／低速琥珀色机动警戒带，避免停机或低速滑行时误警。",
-            "en": "Corrected overspeed and stall bands, restored amber maneuvering bands, and suppressed false alerts while parked or taxiing slowly."
+            "zh": "调整 SINK RATE、PULL UP 和风切变计算，抑制接地后的空中警告。",
+            "en": "Revised sink rate, pull-up and windshear logic and inhibited airborne warnings after touchdown."
           }
         },
         {
           "group": "fixed",
           "title": {
-            "zh": "接地与滑跑显示",
-            "en": "Touchdown and rollout display"
+            "zh": "襟翼与擦尾提示",
+            "en": "Flaps and tailstrike cues"
           },
           "detail": {
-            "zh": "修复接地渲染中断；即使没有匹配的跑道数据，也能进入 ROLLOUT。重新排列减速率标尺和实时刹车条。",
-            "en": "Fixed a touchdown rendering freeze, made ROLLOUT available without a runway database match, and revised the deceleration scale and live braking bar."
+            "zh": "修正 777-200ER 襟翼限制速度及 Flaps 20 擦尾提示残留。",
+            "en": "Corrected 777-200ER flap placard speeds and lingering Flaps 20 tailstrike cues."
           }
         },
         {
           "group": "fixed",
           "title": {
-            "zh": "白昼地形与 HUD 底框",
-            "en": "Daylight terrain and HUD backgrounds"
+            "zh": "平显符号",
+            "en": "HUD symbology"
           },
           "detail": {
-            "zh": "重调 61 级 P43 热成像色阶，去除不透明符号底框。地面隐藏孤立航向读数并抑制 3D 地形，在 50–150 ft RA 平滑过渡。",
-            "en": "Recalibrated the 61-step P43 palette, removed opaque symbol backgrounds, hid orphaned ground heading readouts, and added a 50–150 ft RA terrain fade."
+            "zh": "优化 HGS-6700 风格矢量字体、字符间距及符号比例。",
+            "en": "Refined HGS-6700-style vector lettering, spacing and symbol proportions."
           }
         },
         {
           "group": "fixed",
           "title": {
-            "zh": "组合镜与机体材质",
-            "en": "Combiner and housing materials"
+            "zh": "平板交互",
+            "en": "EFB controls"
           },
           "detail": {
-            "zh": "采用更通透、低饱和的浅烟灰微紫镀膜，并压深顶部 HUD 组件外壳。",
-            "en": "Recalibrated the combiner to a clearer, subtly tinted optical coating and darkened the overhead HUD housing."
+            "zh": "修复滑块回弹与抖动，改进自动模式同步和自检提示。",
+            "en": "Fixed slider jitter and snapback. Improved AUTO synchronization and self-test prompts."
           }
         },
         {
           "group": "fixed",
           "title": {
-            "zh": "模式提示时长",
-            "en": "Mode-change notifications"
+            "zh": "平板布局与性能",
+            "en": "EFB layout and performance"
           },
           "detail": {
-            "zh": "模式提示缩短到 1.2 秒，自动切换飞行阶段不再重复弹出。",
-            "en": "Shortened notifications to 1.2 seconds and suppressed duplicate popups during automatic phase changes."
+            "zh": "清理重载后残留的监听器和计时器，修正两种分辨率下的双语文字裁切。",
+            "en": "Cleaned up listeners and timers on reload and fixed bilingual text clipping at 1024×768 and 1440×1024."
           }
         },
         {
           "group": "added",
           "title": {
-            "zh": "PMDG 777 原生数据同步",
-            "en": "Native PMDG 777 data sync"
+            "zh": "TaoVision Pixel",
+            "en": "TaoVision Pixel"
           },
           "detail": {
-            "zh": "新增 PFD 原生速度包线、扩展 ILS 刻度，以及 LNAV／VNAV RNP／ANP 偏差显示。",
-            "en": "Added native PFD speed-envelope data, expanded ILS scales, and LNAV/VNAV RNP/ANP deviations."
+            "zh": "可选组件通过 D3D11 采集可见光画面，以多线程处理局部亮度与反差，并非热成像。",
+            "en": "Optional multithreaded processing enhances local contrast in visible imagery captured via D3D11. This is not thermal imaging."
           }
         },
         {
           "group": "added",
           "title": {
-            "zh": "实景跑道标高与坡度探测",
-            "en": "Live runway elevation and slope probing"
+            "zh": "画面匹配与保护",
+            "en": "Image registration and fallback"
           },
           "detail": {
-            "zh": "从 15 NM 外探测模拟器中匹配跑道的入口与末端高程，加入高架跑道保护（例如 LPMA）。",
-            "en": "Probes matching simulator runway endpoints from 15 NM out, with a guard for elevated runways such as LPMA."
+            "zh": "利用速度带和高度带定位；反差不足、匹配失败或丢帧时停止无效叠加。",
+            "en": "Uses the speed and altitude tapes for alignment and suppresses invalid overlays when contrast, tracking or frames are lost."
           }
         },
         {
           "group": "added",
           "title": {
-            "zh": "HGS-6700 内部模型",
-            "en": "HGS-6700 internal model"
+            "zh": "新版 EFB",
+            "en": "Redesigned EFB"
           },
           "detail": {
-            "zh": "重建 20 个零件、52,487 个三角面，包括散热格栅、航电插头、消光挡板、组合镜框及铰链。",
-            "en": "Rebuilt 20 parts totaling 52,487 triangles, including louvers, the avionics connector, optical baffles, combiner trim, and the hinge."
+            "zh": "分为常用控制、视角微调与专业设置三个区域。",
+            "en": "Groups controls into general settings, view alignment and advanced options."
           }
         },
         {
           "group": "added",
           "title": {
-            "zh": "智能 AUTO，手动优先",
-            "en": "Smart AUTO with manual override"
+            "zh": "四种背景模式",
+            "en": "Four background modes"
           },
           "detail": {
-            "zh": "自动识别地面、起飞、巡航、进近、最后进近、滑跑六个阶段；手动切换优先，再按 AUTO 恢复。",
-            "en": "Recognizes six flight phases from ground to rollout. Manual changes take priority until AUTO is selected again."
+            "zh": "可选仅符号、仅跑道、合成地形或增强地形，支持亮度、对比度与极性调节。",
+            "en": "Choose symbols only, runway only, synthetic terrain or enhanced terrain. Adjust brightness, contrast and polarity."
           }
         },
         {
           "group": "added",
           "title": {
-            "zh": "离线全球跑道库扩充",
-            "en": "Expanded offline runway database"
+            "zh": "简化安装",
+            "en": "Simplified installation"
           },
           "detail": {
-            "zh": "扩充至 617 条跑道，新增含马德拉 LPMA 在内的 35 座机场。",
-            "en": "Expanded to 617 runways, adding 35 airports including Madeira (LPMA)."
+            "zh": "基础 HUD 解压到 Community 即可使用，TaoVision 可单独设置或取消自启。",
+            "en": "Install the basic HUD in Community. TaoVision startup can be enabled or disabled separately."
           }
         }
       ],
