@@ -331,7 +331,7 @@ function renderTimeline(release) {
 }
 
 async function fetchDownloadData(url) {
-  const response = await fetch(url, { credentials: "omit", signal: AbortSignal.timeout(5000), cache: "no-cache" });
+  const response = await fetch(url, { credentials: "omit", signal: AbortSignal.timeout(5000), cache: "no-store" });
   if (!response.ok) throw Error("Download data unavailable");
   return response;
 }
@@ -362,7 +362,7 @@ async function getHudDownloadTotal(project, sources) {
       .filter(a => a.state === "uploaded" && sources.zips.test(a.name));
   };
   const results = await Promise.allSettled([readLedger(sources.snapshot), readLedger(sources.ledger), readLive()]);
-  const counts = new Map();
+  const counts = downloadCounts.get(project).assets;
   for (const result of results) {
     if (result.status !== "fulfilled") continue;
     for (const { id, download_count: n } of result.value) {
@@ -379,12 +379,41 @@ function renderCount(element, release) {
   const key = release.downloadStatsId;
   const sources = downloadStats.get(key);
   if (!sources) return;
-  if (!downloadCounts.has(key)) downloadCounts.set(key, getHudDownloadTotal(key, sources));
-  downloadCounts.get(key).then(n => {
-    if (n === null || !element.isConnected) return;
-    element.textContent = copy[language].downloadsLabel + " · " + new Intl.NumberFormat(document.documentElement.lang).format(n);
-    element.hidden = false;
-  });
+  if (!downloadCounts.has(key)) {
+    const state = { assets: new Map(), last: 0, busy: false, total: null };
+    downloadCounts.set(key, state);
+    state.paint = () => {
+      if (state.total === null || !state.element.isConnected) return;
+      state.element.textContent = copy[language].downloadsLabel + " · " +
+        new Intl.NumberFormat(document.documentElement.lang).format(state.total);
+      state.element.hidden = false;
+    };
+    state.refresh = async () => {
+      if (document.hidden || state.busy || Date.now() - state.last < 8000) return;
+      state.busy = true;
+      state.last = Date.now();
+      try {
+        const n = await getHudDownloadTotal(key, sources);
+        if (n !== null) state.total = n;
+        state.paint();
+      } finally {
+        state.busy = false;
+      }
+    };
+    setInterval(state.refresh, 90000);
+    document.addEventListener("visibilitychange", state.refresh);
+    window.addEventListener("pageshow", state.refresh);
+    document.addEventListener("click", event => {
+      const link = event.target.closest?.("a");
+      if (!link || !link.href.startsWith("https://github.com/hutao888/tao-addons/releases/download/tao-hud-")) return;
+      clearTimeout(state.timer);
+      state.timer = setTimeout(state.refresh, 10000);
+    });
+  }
+  const state = downloadCounts.get(key);
+  state.element = element;
+  state.paint();
+  state.refresh();
 }
 
 
