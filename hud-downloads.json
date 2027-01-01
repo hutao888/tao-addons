@@ -1,6 +1,6 @@
 {
   "project": "tao-hud",
-  "total": 121,
+  "total": 135,
   "assets": [
     {
       "id": 831170168,
@@ -12,13 +12,13 @@
       "id": 848927983,
       "tag": "tao-hud-v0.5.1",
       "name": "Tao-HUD-PMDG777-v0.5.1-MSFS2024.zip",
-      "download_count": 80
+      "download_count": 82
     },
     {
       "id": 977776601,
       "tag": "tao-hud-v0.5.2",
       "name": "Tao-HUD-PMDG777-v0.5.2.zip",
-      "download_count": 0
+      "download_count": 12
     }
   ]
 }
